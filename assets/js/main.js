@@ -1,79 +1,308 @@
 /* =========================================
-   NOIRÉ — MAIN.JS
-   Part 01: Basic interface
+   NOIRÉ — THE ART OF LUXURY
+   Main JavaScript
+
+   Architecture:
+   01. Configuration & DOM
+   02. Utilities
+   03. Navigation
+   04. Header & Floating Footer
+   05. Back To Top
+   06. Lenis Smooth Scroll
+   07. Horizontal Collection
+   08. ScrollTrigger Storytelling
+   09. Editorial Typography & Image Reveals
+   10. Navigation Scroll Tracking
+   11. Asset Readiness
+   12. Preloader & Hero Intro
+   13. Application Initialization
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
-    /* =====================================
-       01. CURRENT YEAR
-    ===================================== */
+    /* =========================================
+       01. CONFIGURATION & DOM ELEMENTS
+    ========================================= */
 
-    const yearElement = document.querySelector("#year");
-
-    if (yearElement) {
-        yearElement.textContent = new Date().getFullYear();
-    }
-
-    /* =====================================
-       02. MOBILE NAVIGATION
-    ===================================== */
-
-    const menuToggle = document.querySelector("#menu-toggle");
-    const navigation = document.querySelector("#navigation");
-    const navLinks = document.querySelectorAll(".nav-link");
-
-    if (!menuToggle || !navigation) return;
-
-    const closeMenu = () => {
-        menuToggle.classList.remove("is-open");
-        navigation.classList.remove("is-open");
-
-        menuToggle.setAttribute("aria-expanded", "false");
-        menuToggle.setAttribute("aria-label", "Open navigation");
+    const CONFIG = {
+        desktopBreakpoint: 900,
+        headerScrollThreshold: 50,
+        lenisDuration: 1.15,
     };
 
-    const openMenu = () => {
-        menuToggle.classList.add("is-open");
-        navigation.classList.add("is-open");
-
-        menuToggle.setAttribute("aria-expanded", "true");
-        menuToggle.setAttribute("aria-label", "Close navigation");
+    const SELECTORS = {
+        preloader: "#preloader",
+        header: "#header",
+        navigation: "#navigation",
+        menuToggle: "#menu-toggle",
+        closeMenu: "#close-menu",
+        floatingFooter: "#floating-footer",
+        collection: "#collection",
+        hero: "#home",
     };
 
-    menuToggle.addEventListener("click", () => {
-        const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+    const elements = {
+        year: document.querySelector("#year"),
 
-        if (isOpen) {
-            closeMenu();
-        } else {
-            openMenu();
-        }
-    });
+        // Navigation
+        menuToggle: document.querySelector(SELECTORS.menuToggle),
+        closeMenu: document.querySelector(SELECTORS.closeMenu),
+        navigation: document.querySelector(SELECTORS.navigation),
+        navLinks: document.querySelectorAll(".nav-link"),
 
-    navLinks.forEach((link) => {
-        link.addEventListener("click", closeMenu);
-    });
+        // Header and footer
+        header: document.querySelector(SELECTORS.header),
+        floatingFooter: document.querySelector(SELECTORS.floatingFooter),
+        progressFill: document.querySelector("#scroll-progress-fill"),
+        progressValue: document.querySelector("#scroll-progress-value"),
+        backTopButton: document.querySelector("#footer-back-top"),
+
+        // Intro
+        preloader: document.querySelector(SELECTORS.preloader),
+        hero: document.querySelector(SELECTORS.hero),
+        heroImage: document.querySelector(".hero-background img"),
+        heroTitle: document.querySelector(".hero-title"),
+    };
+
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+    const SplitText = window.SplitText;
+
+    const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+    );
+
+    const desktopQuery = window.matchMedia(
+        `(min-width: ${CONFIG.desktopBreakpoint}px)`,
+    );
 
     /* =========================================
-   PART 05 — LENIS SMOOTH SCROLL
-========================================= */
+       02. SHARED UTILITIES
+    ========================================= */
 
-    function initLenis() {
-        if (!window.Lenis || !window.gsap || !window.ScrollTrigger) {
-            console.warn("Lenis or GSAP unavailable. Using native scrolling.");
+    // Return all existing elements from a collection.
+    const existingElements = (collection) => {
+        return Array.from(collection).filter(Boolean);
+    };
+
+    // Safely refresh ScrollTrigger after layout changes.
+    const refreshScrollTrigger = () => {
+        if (window.ScrollTrigger) {
+            window.ScrollTrigger.refresh();
+        }
+    };
+
+    // Shared animation initialization.
+    const registerGSAPPlugins = () => {
+        if (!gsap) return;
+
+        const plugins = [];
+
+        if (ScrollTrigger) plugins.push(ScrollTrigger);
+        if (SplitText) plugins.push(SplitText);
+
+        if (plugins.length) {
+            gsap.registerPlugin(...plugins);
+        }
+    };
+
+    // Returns the hero content container.
+    function heroContentTarget() {
+        return document.querySelector(".hero-content");
+    }
+
+    /* =========================================
+       03. CURRENT YEAR
+    ========================================= */
+
+    const initCurrentYear = () => {
+        if (elements.year) {
+            elements.year.textContent = new Date().getFullYear();
+        }
+    };
+
+    /* =========================================
+       04. MOBILE NAVIGATION
+    ========================================= */
+
+    const initNavigation = () => {
+        const { menuToggle, navigation, navLinks } = elements;
+
+        // Navigation is optional. Other modules should still work without it.
+        if (!menuToggle || !navigation) return;
+
+        const closeMenu = () => {
+            menuToggle.classList.remove("is-open");
+            navigation.classList.remove("is-open");
+
+            menuToggle.setAttribute("aria-expanded", "false");
+            menuToggle.setAttribute("aria-label", "Open navigation");
+        };
+
+        const openMenu = () => {
+            menuToggle.classList.add("is-open");
+            navigation.classList.add("is-open");
+
+            menuToggle.setAttribute("aria-expanded", "true");
+            menuToggle.setAttribute("aria-label", "Close navigation");
+        };
+
+        // Toggle menu.
+        menuToggle.addEventListener("click", () => {
+            const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+
+            if (isOpen) {
+                closeMenu();
+            } else {
+                openMenu();
+            }
+        });
+
+        // Close after selecting a navigation link.
+        navLinks.forEach((link) => {
+            link.addEventListener("click", closeMenu);
+        });
+
+        // Close with Escape and return focus to the toggle.
+        document.addEventListener("keydown", (event) => {
+            if (event.key !== "Escape") return;
+
+            const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+
+            if (isOpen) {
+                closeMenu();
+                menuToggle.focus();
+            }
+        });
+
+        // Close when clicking outside the menu.
+        document.addEventListener("click", (event) => {
+            const clickedInsideNavigation = navigation.contains(event.target);
+            const clickedToggle = menuToggle.contains(event.target);
+
+            if (!clickedInsideNavigation && !clickedToggle) {
+                closeMenu();
+            }
+        });
+
+        // Reset menu when switching to desktop layout.
+        desktopQuery.addEventListener("change", (event) => {
+            if (event.matches) {
+                closeMenu();
+            }
+        });
+    };
+
+    /* =========================================
+       05. HEADER & FLOATING FOOTER
+    ========================================= */
+
+    const initScrollUI = () => {
+        const { header, floatingFooter, progressFill, progressValue } =
+            elements;
+
+        let scrollTicking = false;
+
+        const updateScrollUI = () => {
+            const scrollY = window.scrollY;
+
+            const scrollHeight =
+                document.documentElement.scrollHeight - window.innerHeight;
+
+            // Calculate page scroll percentage.
+            const progress =
+                scrollHeight > 0
+                    ? Math.min(100, Math.max(0, (scrollY / scrollHeight) * 100))
+                    : 0;
+
+            // Apply the shared scrolled state.
+            const isScrolled = scrollY > CONFIG.headerScrollThreshold;
+
+            header?.classList.toggle("is-scrolled", isScrolled);
+            floatingFooter?.classList.toggle("is-scrolled", isScrolled);
+
+            // Update progress bar.
+            if (progressFill) {
+                progressFill.style.width = `${progress}%`;
+            }
+
+            // Update percentage label.
+            if (progressValue) {
+                progressValue.textContent = `${Math.round(progress).toString().padStart(2, "0")}%`;
+            }
+
+            scrollTicking = false;
+        };
+
+        // Avoid running layout calculations on every scroll event.
+        const requestScrollUpdate = () => {
+            if (scrollTicking) return;
+
+            scrollTicking = true;
+            requestAnimationFrame(updateScrollUI);
+        };
+
+        window.addEventListener("scroll", requestScrollUpdate, {
+            passive: true,
+        });
+
+        window.addEventListener("resize", requestScrollUpdate, {
+            passive: true,
+        });
+
+        // Initial state.
+        updateScrollUI();
+
+        // Expose the updater for debugging or future use.
+        window.noireUpdateScrollUI = requestScrollUpdate;
+    };
+
+    /* =========================================
+       06. BACK TO TOP
+    ========================================= */
+
+    const initBackToTop = () => {
+        const button = elements.backTopButton;
+
+        if (!button) return;
+
+        button.addEventListener("click", () => {
+            if (window.noireLenis) {
+                window.noireLenis.scrollTo(0, {
+                    duration: 1.5,
+                    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                });
+            } else {
+                window.scrollTo({
+                    top: 0,
+                    behavior: prefersReducedMotion.matches
+                        ? "instant"
+                        : "smooth",
+                });
+            }
+        });
+    };
+
+    /* =========================================
+       07. LENIS SMOOTH SCROLL
+    ========================================= */
+
+    const initLenis = () => {
+        // Native scrolling is used when dependencies are unavailable.
+        if (!window.Lenis || !gsap || !ScrollTrigger) {
+            console.warn(
+                "NOIRÉ: Lenis or GSAP unavailable. Using native scrolling.",
+            );
             return;
         }
 
-        // Respect the user's motion preference.
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            return;
-        }
+        // Respect accessibility preferences.
+        if (prefersReducedMotion.matches) return;
 
-        // Avoid creating multiple Lenis instances.
+        // Avoid duplicate instances.
         if (window.noireLenis) return;
 
         const lenis = new window.Lenis({
-            duration: 1.15,
+            duration: CONFIG.lenisDuration,
             lerp: 0.085,
             smoothWheel: true,
             wheelMultiplier: 0.9,
@@ -82,53 +311,192 @@ document.addEventListener("DOMContentLoaded", () => {
             autoRaf: false,
         });
 
-        // Keep GSAP and Lenis synchronized.
-        lenis.on("scroll", window.ScrollTrigger.update);
+        // Synchronize Lenis with ScrollTrigger.
+        lenis.on("scroll", ScrollTrigger.update);
 
-        // Use GSAP's ticker as the single animation loop.
+        // Use GSAP ticker as the single animation loop.
         const updateLenis = (time) => {
             lenis.raf(time * 1000);
         };
 
-        window.gsap.ticker.add(updateLenis);
+        gsap.ticker.add(updateLenis);
 
-        // Disable GSAP's lag smoothing for consistent scroll timing.
-        window.gsap.ticker.lagSmoothing(0);
+        // Keep scroll timing consistent.
+        gsap.ticker.lagSmoothing(0);
 
+        // Store references for future control.
         window.noireLenis = lenis;
         window.noireLenisTicker = updateLenis;
 
-        // Refresh once Lenis is ready.
-        requestAnimationFrame(() => {
-            window.ScrollTrigger.refresh();
-        });
-
         console.log("NOIRÉ — Lenis initialized");
-    }
+    };
 
     /* =========================================
-   PART 04 — SCROLL ANIMATIONS
-========================================= */
+       08. HORIZONTAL COLLECTION
+    ========================================= */
 
-    function initScrollAnimations() {
-        const gsap = window.gsap;
-        const ScrollTrigger = window.ScrollTrigger;
-
+    const initHorizontalCollection = () => {
         if (!gsap || !ScrollTrigger) return;
 
-        gsap.registerPlugin(ScrollTrigger);
+        const section = document.querySelector("#collection");
 
-        // Prevent duplicate initialization.
-        if (window.noireScrollAnimations) {
-            window.noireScrollAnimations.revert();
-        }
+        const gallery = section?.querySelector(".collection-gallery");
+        const track = section?.querySelector(".collection-track");
+
+        const progressFill = section?.querySelector(
+            ".collection-progress-fill",
+        );
+
+        const progressCount = section?.querySelector(
+            ".collection-progress-count",
+        );
+
+        if (!section || !gallery || !track) return;
+
+        // Remove a previous instance before rebuilding.
+        window.noireCollectionContext?.revert();
+
+        const totalProducts =
+            section.querySelectorAll(".collection-item").length;
+
+        const media = gsap.matchMedia();
+
+        media.add(
+            {
+                desktop: `(min-width: ${CONFIG.desktopBreakpoint}px)`,
+                reduceMotion: "(prefers-reduced-motion: reduce)",
+            },
+            (context) => {
+                const { desktop, reduceMotion } = context.conditions;
+
+                /* ---------------------------------
+                   MOBILE / REDUCED MOTION
+                --------------------------------- */
+
+                if (!desktop || reduceMotion) {
+                    // Use native horizontal scrolling.
+                    gallery.style.overflowX = "auto";
+                    track.style.width = "max-content";
+
+                    const updateNativeProgress = () => {
+                        const maxScroll =
+                            gallery.scrollWidth - gallery.clientWidth;
+
+                        const progress =
+                            maxScroll > 0 ? gallery.scrollLeft / maxScroll : 0;
+
+                        if (progressFill) {
+                            gsap.set(progressFill, {
+                                scaleX: progress,
+                            });
+                        }
+
+                        if (progressCount && totalProducts > 0) {
+                            const current = Math.min(
+                                totalProducts,
+                                Math.floor(progress * totalProducts) + 1,
+                            );
+
+                            progressCount.textContent = `0${current} — 0${totalProducts}`;
+                        }
+                    };
+
+                    gallery.addEventListener("scroll", updateNativeProgress, {
+                        passive: true,
+                    });
+
+                    updateNativeProgress();
+
+                    return () => {
+                        gallery.removeEventListener(
+                            "scroll",
+                            updateNativeProgress,
+                        );
+
+                        gallery.style.overflowX = "";
+                        track.style.width = "";
+                    };
+                }
+
+                /* ---------------------------------
+                   DESKTOP — PINNED HORIZONTAL SCROLL
+                --------------------------------- */
+
+                gsap.set(track, { x: 0 });
+
+                if (progressFill) {
+                    gsap.set(progressFill, {
+                        scaleX: 0,
+                        transformOrigin: "left center",
+                    });
+                }
+
+                // Distance the track must travel.
+                const getDistance = () => {
+                    return Math.max(0, track.scrollWidth - gallery.clientWidth);
+                };
+
+                const horizontalTween = gsap.to(track, {
+                    x: () => -getDistance(),
+                    ease: "none",
+
+                    scrollTrigger: {
+                        trigger: section,
+                        start: "top top",
+                        end: () => `+=${getDistance()}`,
+
+                        pin: true,
+                        pinSpacing: true,
+                        scrub: 1,
+                        anticipatePin: 1,
+                        invalidateOnRefresh: true,
+
+                        onUpdate: (self) => {
+                            const progress = self.progress;
+
+                            if (progressFill) {
+                                gsap.set(progressFill, {
+                                    scaleX: progress,
+                                });
+                            }
+
+                            if (progressCount && totalProducts > 0) {
+                                const current = Math.min(
+                                    totalProducts,
+                                    Math.floor(progress * totalProducts) + 1,
+                                );
+
+                                progressCount.textContent = `0${current} — 0${totalProducts}`;
+                            }
+                        },
+                    },
+                });
+
+                window.noireCollectionTween = horizontalTween;
+            },
+        );
+
+        window.noireCollectionContext = media;
+
+        console.log("NOIRÉ — Horizontal collection initialized");
+    };
+
+    /* =========================================
+       09. SCROLLTRIGGER STORYTELLING
+    ========================================= */
+
+    const initScrollAnimations = () => {
+        if (!gsap || !ScrollTrigger) return;
+
+        // Remove previous animation instances.
+        window.noireScrollAnimations?.revert();
 
         const media = gsap.matchMedia();
 
         media.add(
             {
                 reduceMotion: "(prefers-reduced-motion: reduce)",
-                desktop: "(min-width: 900px)",
+                desktop: `(min-width: ${CONFIG.desktopBreakpoint}px)`,
             },
             (context) => {
                 const { reduceMotion, desktop } = context.conditions;
@@ -136,10 +504,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (reduceMotion) return;
 
                 /* ---------------------------------
-               01. HERO — PARALLAX
-            --------------------------------- */
+                   01. HERO — PARALLAX
+                --------------------------------- */
 
                 const hero = document.querySelector("#home");
+
                 const heroImage = hero?.querySelector(".hero-background img");
 
                 if (hero && heroImage) {
@@ -147,6 +516,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         yPercent: 14,
                         scale: 1.12,
                         ease: "none",
+
                         scrollTrigger: {
                             trigger: hero,
                             start: "top top",
@@ -157,10 +527,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 /* ---------------------------------
-               02. STORY — IMAGE REVEAL
-            --------------------------------- */
+                   02. STORY — IMAGE MOVEMENT
+                --------------------------------- */
 
                 const story = document.querySelector("#story");
+
                 const storyImage = story?.querySelector(
                     ".story-image img, img.story-image, .story-image",
                 );
@@ -176,6 +547,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             scale: 1,
                             yPercent: 0,
                             ease: "none",
+
                             scrollTrigger: {
                                 trigger: story,
                                 start: "top 80%",
@@ -186,7 +558,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     );
                 }
 
-                // Reveal story text independently.
+                // Reveal story text.
                 const storyText = story?.querySelectorAll(
                     ".story-eyebrow, p, .story-button",
                 );
@@ -198,6 +570,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         stagger: 0.14,
                         duration: 1,
                         ease: "power3.out",
+
                         scrollTrigger: {
                             trigger: story,
                             start: "top 65%",
@@ -207,8 +580,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 /* ---------------------------------
-               04. CAMPAIGN — PINNED CINEMA
-            --------------------------------- */
+                   03. CAMPAIGN — PINNED CINEMA
+                --------------------------------- */
 
                 if (desktop) {
                     const campaign = document.querySelector("#campaign");
@@ -227,6 +600,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 trigger: campaign,
                                 start: "top top",
                                 end: "+=100%",
+
                                 scrub: 1,
                                 pin: true,
                                 pinSpacing: true,
@@ -264,10 +638,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 /* ---------------------------------
-               05. CRAFT — FEATURE REVEALS
-            --------------------------------- */
+                   04. CRAFT — IMAGE REVEAL
+                --------------------------------- */
 
                 const craft = document.querySelector("#craft");
+
                 const craftImage = craft?.querySelector(
                     ".craft-image img, img.craft-image, .craft-image",
                 );
@@ -278,6 +653,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         autoAlpha: 0,
                         duration: 1.4,
                         ease: "power3.out",
+
                         scrollTrigger: {
                             trigger: craft,
                             start: "top 70%",
@@ -286,6 +662,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     });
                 }
 
+                // Craft feature list.
                 const craftFeatures = gsap.utils.toArray(
                     "#craft .craft-feature",
                 );
@@ -297,6 +674,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         stagger: 0.18,
                         duration: 1,
                         ease: "power3.out",
+
                         scrollTrigger: {
                             trigger: craft,
                             start: "top 65%",
@@ -306,72 +684,61 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 /* ---------------------------------
-               06. CONTACT — FINAL REVEAL
-            --------------------------------- */
+                   05. CONTACT — FINAL REVEAL
+                --------------------------------- */
 
                 const contact = document.querySelector("#contact");
 
-                if (contact) {
-                    const contactElements =
-                        contact.querySelectorAll("p, a, button");
+                const contactElements =
+                    contact?.querySelectorAll("p, a, button");
 
-                    if (contactElements.length) {
-                        gsap.from(contactElements, {
-                            y: 50,
-                            autoAlpha: 0,
-                            stagger: 0.12,
-                            duration: 1,
-                            ease: "power3.out",
-                            scrollTrigger: {
-                                trigger: contact,
-                                start: "top 70%",
-                                once: true,
-                            },
-                        });
-                    }
+                if (contact && contactElements?.length) {
+                    gsap.from(contactElements, {
+                        y: 50,
+                        autoAlpha: 0,
+                        stagger: 0.12,
+                        duration: 1,
+                        ease: "power3.out",
+
+                        scrollTrigger: {
+                            trigger: contact,
+                            start: "top 70%",
+                            once: true,
+                        },
+                    });
                 }
             },
         );
 
         window.noireScrollAnimations = media;
 
-        window.addEventListener("load", () => ScrollTrigger.refresh(), {
-            once: true,
-        });
-
-        document.querySelectorAll("img").forEach((image) => {
-            if (!image.complete) {
-                image.addEventListener("load", () => ScrollTrigger.refresh(), {
-                    once: true,
-                });
-            }
-        });
-    }
+        console.log("NOIRÉ — Scroll storytelling initialized");
+    };
 
     /* =========================================
-   PART 06 — EDITORIAL ANIMATIONS
-========================================= */
+       10. EDITORIAL TYPOGRAPHY & IMAGE REVEALS
+    ========================================= */
 
-    function initEditorialAnimations() {
-        const gsap = window.gsap;
-        const ScrollTrigger = window.ScrollTrigger;
-        const SplitText = window.SplitText;
-
+    const initEditorialAnimations = () => {
         if (!gsap || !ScrollTrigger || !SplitText) {
-            console.warn("SplitText unavailable. Editorial animation skipped.");
+            console.warn(
+                "NOIRÉ: SplitText unavailable. Editorial animations skipped.",
+            );
             return;
         }
 
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            return;
-        }
+        if (prefersReducedMotion.matches) return;
 
-        // Prevent duplicate initialization.
-        if (window.noireEditorialContext) {
-            window.noireEditorialContext.revert();
-        }
+        // Clean up previous instance.
+        window.noireEditorialContext?.revert();
+
+        const splits = [];
 
         const ctx = gsap.context(() => {
+            /* ---------------------------------
+               EDITORIAL HEADINGS
+            --------------------------------- */
+
             const headings = gsap.utils.toArray("[data-editorial-title]");
 
             headings.forEach((heading) => {
@@ -381,12 +748,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     mask: "lines",
                 });
 
+                splits.push(split);
+
                 gsap.from(split.lines, {
                     yPercent: 110,
                     autoAlpha: 0,
                     stagger: 0.12,
                     duration: 1.15,
                     ease: "power4.out",
+
                     scrollTrigger: {
                         trigger: heading,
                         start: "top 82%",
@@ -396,8 +766,8 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             /* ---------------------------------
-           IMAGE MASK REVEALS
-        --------------------------------- */
+               IMAGE MASK REVEALS
+            --------------------------------- */
 
             const imageReveals = gsap.utils.toArray(".image-reveal");
 
@@ -411,6 +781,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         clipPath: "inset(0 0 0% 0)",
                         duration: 1.4,
                         ease: "power3.inOut",
+
                         scrollTrigger: {
                             trigger: wrapper,
                             start: "top 82%",
@@ -421,284 +792,28 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         });
 
-        window.noireEditorialContext = ctx;
-    }
+        // Revert both GSAP animations and SplitText DOM changes.
+        window.noireEditorialContext = {
+            revert() {
+                ctx.revert();
 
-    /* =====================================
-       03. CLOSE MENU WITH ESCAPE
-    ===================================== */
+                splits.forEach((split) => {
+                    split.revert();
+                });
+            },
+        };
 
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
-            closeMenu();
-            menuToggle.focus();
-        }
-    });
-
-    /* =====================================
-       04. CLOSE MENU WHEN CLICKING OUTSIDE
-    ===================================== */
-
-    document.addEventListener("click", (event) => {
-        const clickedInsideNavigation = navigation.contains(event.target);
-        const clickedToggle = menuToggle.contains(event.target);
-
-        if (!clickedInsideNavigation && !clickedToggle) {
-            closeMenu();
-        }
-    });
-
-    /* =====================================
-       05. RESPONSIVE NAVIGATION RESET
-    ===================================== */
-
-    const desktopQuery = window.matchMedia("(min-width: 769px)");
-
-    desktopQuery.addEventListener("change", (event) => {
-        if (event.matches) {
-            closeMenu();
-        }
-    });
-
-    /* =====================================
-       06. FIXED HEADER & FOOTER CONTROLLER
-    ===================================== */
-
-    const header = document.querySelector("#header");
-    const floatingFooter = document.querySelector("#floating-footer");
-
-    const progressFill = document.querySelector("#scroll-progress-fill");
-    const progressValue = document.querySelector("#scroll-progress-value");
-
-    const backTopButton = document.querySelector("#footer-back-top");
-
-    let scrollTicking = false;
-
-    const updateScrollUI = () => {
-        const scrollY = window.scrollY;
-
-        const scrollHeight =
-            document.documentElement.scrollHeight - window.innerHeight;
-
-        // Calculate scroll progress
-        const progress =
-            scrollHeight > 0
-                ? Math.min(100, Math.max(0, (scrollY / scrollHeight) * 100))
-                : 0;
-
-        // Shared glass state
-        const isScrolled = scrollY > 50;
-
-        header?.classList.toggle("is-scrolled", isScrolled);
-
-        floatingFooter?.classList.toggle("is-scrolled", isScrolled);
-
-        // Progress bar
-        if (progressFill) {
-            progressFill.style.width = `${progress}%`;
-        }
-
-        if (progressValue) {
-            progressValue.textContent = `${Math.round(progress)
-                .toString()
-                .padStart(2, "0")}%`;
-        }
-
-        scrollTicking = false;
+        console.log("NOIRÉ — Editorial animations initialized");
     };
-
-    const requestScrollUpdate = () => {
-        if (!scrollTicking) {
-            scrollTicking = true;
-
-            requestAnimationFrame(updateScrollUI);
-        }
-    };
-
-    // Scroll listener
-    window.addEventListener("scroll", requestScrollUpdate, {
-        passive: true,
-    });
-
-    // Initial state
-    updateScrollUI();
 
     /* =========================================
-   PART 07 — HORIZONTAL COLLECTION
-========================================= */
+       11. NAVIGATION SCROLL TRACKING
+    ========================================= */
 
-    function initHorizontalCollection() {
-        const gsap = window.gsap;
-        const ScrollTrigger = window.ScrollTrigger;
-
+    const initNavigationEffects = () => {
         if (!gsap || !ScrollTrigger) return;
 
-        if (window.noireCollectionContext) {
-            window.noireCollectionContext.revert();
-        }
-
-        const section = document.querySelector("#collection");
-        const gallery = section?.querySelector(".collection-gallery");
-        const track = section?.querySelector(".collection-track");
-        const progressFill = section?.querySelector(
-            ".collection-progress-fill",
-        );
-        const progressCount = section?.querySelector(
-            ".collection-progress-count",
-        );
-
-        if (!section || !gallery || !track) return;
-
-        const media = gsap.matchMedia();
-
-        media.add(
-            {
-                desktop: "(min-width: 900px)",
-                reduceMotion: "(prefers-reduced-motion: reduce)",
-            },
-            (context) => {
-                const { desktop, reduceMotion } = context.conditions;
-
-                if (reduceMotion || !desktop) {
-                    // Native horizontal scrolling instead of a pinned animation.
-                    gallery.style.overflowX = "auto";
-                    track.style.width = "max-content";
-
-                    const updateNativeProgress = () => {
-                        const maxScroll =
-                            gallery.scrollWidth - gallery.clientWidth;
-                        const progress =
-                            maxScroll > 0 ? gallery.scrollLeft / maxScroll : 0;
-
-                        if (progressFill) {
-                            gsap.set(progressFill, { scaleX: progress });
-                        }
-                    };
-
-                    gallery.addEventListener("scroll", updateNativeProgress, {
-                        passive: true,
-                    });
-
-                    updateNativeProgress();
-
-                    return () => {
-                        gallery.removeEventListener(
-                            "scroll",
-                            updateNativeProgress,
-                        );
-                        gallery.style.overflowX = "";
-                        track.style.width = "";
-                    };
-                }
-
-                const items = track.querySelectorAll(".collection-item");
-
-                const totalProducts =
-                    section.querySelectorAll(".collection-item").length;
-
-                if (!desktop) {
-                    // Native touch scrolling on mobile.
-                    const updateMobileProgress = () => {
-                        const maxScroll =
-                            gallery.scrollWidth - gallery.clientWidth;
-
-                        const progress =
-                            maxScroll > 0 ? gallery.scrollLeft / maxScroll : 0;
-
-                        if (progressFill) {
-                            gsap.set(progressFill, {
-                                scaleX: progress,
-                            });
-                        }
-
-                        if (progressCount) {
-                            const current = Math.min(
-                                totalProducts,
-                                Math.floor(progress * totalProducts) + 1,
-                            );
-
-                            progressCount.textContent = `0${current} — 0${totalProducts}`;
-                        }
-                    };
-
-                    gallery.addEventListener("scroll", updateMobileProgress, {
-                        passive: true,
-                    });
-
-                    updateMobileProgress();
-
-                    return () => {
-                        gallery.removeEventListener(
-                            "scroll",
-                            updateMobileProgress,
-                        );
-                    };
-                }
-
-                // Desktop: pinned horizontal gallery.
-                gsap.set(track, {
-                    x: 0,
-                });
-
-                gsap.set(progressFill, {
-                    scaleX: 0,
-                });
-
-                const getDistance = () =>
-                    Math.max(0, track.scrollWidth - gallery.clientWidth);
-
-                const horizontalTween = gsap.to(track, {
-                    x: () => -getDistance(),
-                    ease: "none",
-                    scrollTrigger: {
-                        trigger: section,
-                        start: "top top",
-                        end: () => `+=${getDistance()}`,
-                        pin: true,
-                        pinSpacing: true,
-                        scrub: 1,
-                        anticipatePin: 1,
-                        invalidateOnRefresh: true,
-
-                        onUpdate: (self) => {
-                            const progress = self.progress;
-
-                            if (progressFill) {
-                                gsap.set(progressFill, {
-                                    scaleX: progress,
-                                });
-                            }
-
-                            if (progressCount) {
-                                const current = Math.min(
-                                    totalProducts,
-                                    Math.floor(progress * totalProducts) + 1,
-                                );
-
-                                progressCount.textContent = `0${current} — 0${totalProducts}`;
-                            }
-                        },
-                    },
-                });
-
-                // Keep the tween reference available for debugging.
-                window.noireCollectionTween = horizontalTween;
-            },
-        );
-
-        window.noireCollectionContext = media;
-    }
-
-    /* =========================================
-   PART 08 — NAVIGATION SCROLL TRACKING
-========================================= */
-
-    function initNavigationEffects() {
-        if (!window.gsap || !window.ScrollTrigger) return;
-
-        const { gsap, ScrollTrigger } = window;
-
-        // Remove previous triggers if reinitialized.
+        // Kill previously registered triggers.
         if (window.noireNavigationTriggers) {
             window.noireNavigationTriggers.forEach((trigger) => {
                 trigger.kill();
@@ -711,6 +826,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!navigationLinks.length) return;
 
+        // Connect navigation links to existing sections.
         const sections = navigationLinks
             .map((link) => {
                 const target = document.querySelector(
@@ -721,6 +837,9 @@ document.addEventListener("DOMContentLoaded", () => {
             })
             .filter(Boolean);
 
+        if (!sections.length) return;
+
+        // Only one link should be active at a time.
         const setActiveLink = (activeLink) => {
             navigationLinks.forEach((link) => {
                 const isActive = link === activeLink;
@@ -735,10 +854,10 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         };
 
+        // Create one trigger per section.
         const triggers = sections.map(({ link, target }) => {
             return ScrollTrigger.create({
                 trigger: target,
-
                 start: "top center",
                 end: "bottom center",
 
@@ -747,7 +866,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         });
 
-        // Initial state.
+        // Set the initial active link.
         const initialLink =
             sections.find(({ target }) => target.id === "home")?.link ||
             sections[0].link;
@@ -756,102 +875,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
         window.noireNavigationTriggers = triggers;
 
-        return () => {
-            triggers.forEach((trigger) => trigger.kill());
+        console.log("NOIRÉ — Navigation tracking initialized");
+    };
 
-            navigationLinks.forEach((link) => {
-                link.classList.remove("is-active");
-                link.removeAttribute("aria-current");
-            });
-        };
-    }
-
-    /* =====================================
-       07. BACK TO TOP
-    ===================================== */
-
-    if (backTopButton) {
-        backTopButton?.addEventListener("click", () => {
-            if (window.noireLenis) {
-                window.noireLenis.scrollTo(0, {
-                    duration: 1.5,
-                    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-                });
-            } else {
-                window.scrollTo({
-                    top: 0,
-                    behavior: "smooth",
-                });
-            }
-        });
-    }
-
-    /* =====================================
-       08. RESIZE UPDATE
-    ===================================== */
-
-    window.addEventListener("resize", requestScrollUpdate, {
-        passive: true,
-    });
-
-    /* =====================================
-       09. GSAP REGISTRATION
-    ===================================== */
-
-    if (!window.gsap) {
-        console.warn("GSAP unavailable. Intro skipped.");
-
-        document.querySelector("#preloader")?.remove();
-
-        return;
-    }
-
-    const { gsap } = window;
-
-    const hasScrollTrigger = !!window.ScrollTrigger;
-    const hasSplitText = !!window.SplitText;
-
-    if (hasScrollTrigger) {
-        gsap.registerPlugin(ScrollTrigger);
-    }
-
-    if (hasSplitText) {
-        gsap.registerPlugin(SplitText);
-    }
-
-    /* =====================================
-       10. ANIMATION ELEMENTS
-    ===================================== */
-
-    const preloader = document.querySelector("#preloader");
-
-    const hero = document.querySelector("#home");
-    const heroImage = document.querySelector(".hero-background img");
-    const heroTitle = document.querySelector(".hero-title");
-
-    const heroEyebrow = document.querySelector(".hero-eyebrow");
-    const heroDescription = document.querySelector(".hero-description");
-    const heroButton = document.querySelector(".hero-button");
-
-    const heroTopline = document.querySelector(".hero-topline");
-    const heroBottom = document.querySelector(".hero-bottom");
-
-    const headerLogo = document.querySelector(".header .logo");
-    const headerNavigation = document.querySelectorAll(".header .nav-link");
-    const headerActions = document.querySelector(".header .header-actions");
-
-    /* =====================================
-       11. ASSET READINESS
-    ===================================== */
+    /* =========================================
+       12. ASSET READINESS
+    ========================================= */
 
     const waitForHeroImage = () => {
-        if (!heroImage || heroImage.complete) {
+        const image = elements.heroImage;
+
+        if (!image || image.complete) {
             return Promise.resolve();
         }
 
         return new Promise((resolve) => {
-            heroImage.addEventListener("load", resolve, { once: true });
-            heroImage.addEventListener("error", resolve, { once: true });
+            image.addEventListener("load", resolve, { once: true });
+            image.addEventListener("error", resolve, { once: true });
         });
     };
 
@@ -862,54 +902,118 @@ document.addEventListener("DOMContentLoaded", () => {
         ]);
     };
 
-    /* =====================================
-       12. PRELOADER ANIMATION
-    ===================================== */
+    // Refresh after images finish loading.
+    // This is registered only after all animation modules are initialized.
+    const initAssetRefresh = () => {
+        if (!ScrollTrigger) return;
+
+        window.addEventListener("load", refreshScrollTrigger, { once: true });
+
+        document.querySelectorAll("img").forEach((image) => {
+            if (!image.complete) {
+                image.addEventListener("load", refreshScrollTrigger, {
+                    once: true,
+                });
+            }
+        });
+    };
+
+    /* =========================================
+       13. APPLICATION ANIMATIONS
+    ========================================= */
+
+    let pageAnimationsInitialized = false;
+
+    const initPageAnimations = () => {
+        // Avoid duplicate ScrollTriggers and listeners.
+        if (pageAnimationsInitialized) return;
+
+        pageAnimationsInitialized = true;
+
+        /*
+         IMPORTANT:
+         Register pinned sections in document order.
+
+         Collection must be registered before Campaign.
+         This helps prevent pin-spacing jumps between sections.
+        */
+
+        initHorizontalCollection();
+        initScrollAnimations();
+        initEditorialAnimations();
+        initNavigationEffects();
+
+        // One centralized refresh after all triggers exist.
+        requestAnimationFrame(() => {
+            refreshScrollTrigger();
+        });
+
+        // Refresh again when remaining images load.
+        initAssetRefresh();
+
+        console.log("NOIRÉ — Page animations initialized");
+    };
+
+    /* =========================================
+       14. PRELOADER & HERO INTRO
+    ========================================= */
 
     const startIntro = async () => {
-        if (!preloader || !hero) return;
+        const preloader = elements.preloader;
+        const hero = elements.hero;
 
-        const prefersReducedMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-        ).matches;
-
-        // Respect accessibility preferences.
-        if (prefersReducedMotion) {
-            preloader.remove();
-
-            initHorizontalCollection();
-            initScrollAnimations();
-
-            initEditorialAnimations();
-
-            initNavigationEffects();
-
-            if (hasScrollTrigger) {
-                ScrollTrigger.refresh();
-            }
-
+        // No preloader or hero? Initialize the page without an intro.
+        if (!preloader || !hero || !gsap) {
+            preloader?.remove();
+            initPageAnimations();
             return;
         }
 
+        // Reduced motion: skip the intro.
+        if (prefersReducedMotion.matches) {
+            preloader.remove();
+            initPageAnimations();
+            return;
+        }
+
+        // Wait for fonts and the main hero image.
         await waitForAssets();
 
         const preloaderLogo = preloader.querySelector(".preloader-logo");
         const preloaderSubtitle = preloader.querySelector(
             ".preloader-subtitle",
         );
-        const preloaderLine = preloader.querySelector(".preloader-line-fill");
 
-        const topPanel = preloader.querySelector(".preloader-panel-top");
-        const bottomPanel = preloader.querySelector(".preloader-panel-bottom");
+        const preloaderLine = preloader.querySelector(".preloader-line-fill");
 
         const preloaderContent = preloader.querySelector(".preloader-content");
 
-        const heroBackground = document.querySelector(".hero-background");
-        const heroOverlay = document.querySelector(".hero-overlay");
+        const topPanel = preloader.querySelector(".preloader-panel-top");
 
+        const bottomPanel = preloader.querySelector(".preloader-panel-bottom");
+
+        const heroImage = elements.heroImage;
+        const heroTitle = elements.heroTitle;
+
+        const heroEyebrow = document.querySelector(".hero-eyebrow");
+        const heroDescription = document.querySelector(".hero-description");
+        const heroButton = document.querySelector(".hero-button");
+
+        const heroTopline = document.querySelector(".hero-topline");
+        const heroBottom = document.querySelector(".hero-bottom");
         const heroWatermark = document.querySelector(".hero-watermark");
 
-        // Set initial animation states.
+        const headerLogo = document.querySelector(".header .logo");
+        const headerNavigation = document.querySelectorAll(".header .nav-link");
+
+        const headerActions = document.querySelector(".header .header-actions");
+
+        const heroContent = heroContentTarget();
+
+        /* ---------------------------------
+           INITIAL ANIMATION STATES
+        --------------------------------- */
+
         gsap.set(preloaderLogo, {
             y: 25,
             opacity: 0,
@@ -925,17 +1029,18 @@ document.addEventListener("DOMContentLoaded", () => {
             transformOrigin: "left center",
         });
 
+        // Hide hero and header elements before the reveal.
         gsap.set(
-            [
+            existingElements([
                 heroEyebrow,
                 heroDescription,
                 heroButton,
                 heroTopline,
                 heroBottom,
                 headerLogo,
-                headerNavigation,
                 headerActions,
-            ],
+                ...headerNavigation,
+            ]),
             {
                 opacity: 0,
                 y: 25,
@@ -952,14 +1057,17 @@ document.addEventListener("DOMContentLoaded", () => {
             transformOrigin: "center center",
         });
 
-        gsap.set(heroContentTarget(), {
+        gsap.set(heroContent, {
             y: 35,
         });
 
-        // Split headline into individual lines.
+        /* ---------------------------------
+           HEADLINE SPLIT
+        --------------------------------- */
+
         let heroSplit = null;
 
-        if (heroTitle && hasSplitText) {
+        if (heroTitle && SplitText) {
             heroSplit = new SplitText(heroTitle, {
                 type: "lines",
                 linesClass: "hero-line",
@@ -976,27 +1084,25 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
 
-        // INTRO TIMELINE
+        /* ---------------------------------
+           INTRO TIMELINE
+        --------------------------------- */
+
         const introTimeline = gsap.timeline({
             defaults: {
                 ease: "power3.out",
             },
 
             onComplete: () => {
+                // Remove the preloader after the reveal.
                 preloader.remove();
 
-                initHorizontalCollection();
-                initScrollAnimations();
-
-                initEditorialAnimations();
-
-                initNavigationEffects();
-
-                ScrollTrigger.refresh();
+                // Start all scroll animations in the correct order.
+                initPageAnimations();
             },
         });
 
-        // Brand appearance
+        // 01 — Brand appearance.
         introTimeline
             .to(preloaderLogo, {
                 y: 0,
@@ -1025,7 +1131,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 "-=0.15",
             )
 
-            // Hold the brand briefly
+            // 02 — Brief brand hold.
             .to(
                 preloaderContent,
                 {
@@ -1037,7 +1143,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 "+=0.2",
             )
 
-            // Open the curtain
+            // 03 — Open the curtain.
             .to(
                 topPanel,
                 {
@@ -1058,7 +1164,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 "<",
             )
 
-            // Remove the curtain
             .to(
                 preloader,
                 {
@@ -1068,7 +1173,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 "<+=0.9",
             )
 
-            // Hero image reveal
+            // 04 — Hero image reveal.
             .to(
                 heroImage,
                 {
@@ -1079,9 +1184,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 "-=1.0",
             )
 
-            // Hero content composition
+            // 05 — Hero content.
             .to(
-                heroContentTarget(),
+                heroContent,
                 {
                     y: 0,
                     duration: 1.4,
@@ -1090,7 +1195,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 "-=1.5",
             )
 
-            // Hero eyebrow
             .to(
                 heroEyebrow,
                 {
@@ -1101,7 +1205,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 "-=1.45",
             )
 
-            // Headline reveal
+            // 06 — Headline reveal.
             .to(
                 heroSplit ? heroSplit.lines : heroTitle,
                 heroSplit
@@ -1120,7 +1224,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 "-=0.65",
             )
 
-            // Description and CTA
+            // 07 — Description and CTA.
             .to(
                 heroDescription,
                 {
@@ -1141,7 +1245,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 "-=0.55",
             )
 
-            // Navigation
+            // 08 — Navigation.
             .to(
                 headerLogo,
                 {
@@ -1173,7 +1277,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 "<",
             )
 
-            // Hero details
+            // 09 — Final hero details.
             .to(
                 heroTopline,
                 {
@@ -1205,26 +1309,44 @@ document.addEventListener("DOMContentLoaded", () => {
                 "<",
             );
 
-        // Store reference for future animation control.
+        // Store timeline for debugging or future controls.
         window.noireIntroTimeline = introTimeline;
     };
 
-    // Returns the hero content container.
-    function heroContentTarget() {
-        return document.querySelector(".hero-content");
-    }
+    /* =========================================
+       15. START APPLICATION
+    ========================================= */
 
-    /* =====================================
-       13. START INTRO
-    ===================================== */
+    const initApplication = () => {
+        console.log("NOIRÉ — Application starting");
 
-    startIntro().catch((error) => {
-        console.error("NOIRÉ intro animation failed:", error);
+        // Basic interface modules work independently of GSAP.
+        initCurrentYear();
+        initNavigation();
+        initScrollUI();
+        initBackToTop();
 
-        if (preloader) {
-            preloader.remove();
-        }
-    });
+        // Register available animation plugins.
+        registerGSAPPlugins();
 
-    initLenis();
+        // Smooth scrolling starts before the intro completes.
+        initLenis();
+
+        // Start the preloader and hero animation.
+        startIntro().catch((error) => {
+            console.error("NOIRÉ intro animation failed:", error);
+
+            // Never leave the visitor behind a failed preloader.
+            elements.preloader?.remove();
+
+            // Restore a usable page even if the intro fails.
+            initPageAnimations();
+        });
+    };
+
+    /* =========================================
+       16. RUN
+    ========================================= */
+
+    initApplication();
 });
