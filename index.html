@@ -1,14 +1,624 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>usefull-things-487-scroll</title>
-    </head>
-    <body>
-        <div id="app"></div>
+        <meta name="theme-color" content="#090909" />
 
-        <script type="module" src="./src/main.jsx"></script>
+        <meta
+            name="description"
+            content="NOIRÉ — The art of timeless luxury. Discover our latest fashion collection."
+        />
+
+        <title>NOIRÉ — The Art of Luxury</title>
+
+        <!-- Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+        <link
+            href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+
+        <!-- Styles -->
+        <link rel="stylesheet" href="./assets/css/style.css" />
+    </head>
+
+    <body>
+        <!-- ========================================
+            PRELOADER
+        ========================================= -->
+        <div class="preloader" id="preloader" aria-label="Loading NOIRÉ">
+            <div class="preloader-panel preloader-panel-top"></div>
+            <div class="preloader-panel preloader-panel-bottom"></div>
+
+            <div class="preloader-content">
+                <div class="preloader-logo">NOIR<span>É</span></div>
+
+                <span class="preloader-subtitle">ATELIER — PARIS</span>
+
+                <div class="preloader-line">
+                    <div class="preloader-line-fill"></div>
+                </div>
+
+                <span class="preloader-caption"
+                    >AN EXPRESSION OF TIMELESS LUXURY</span
+                >
+            </div>
+        </div>
+
+        <div class="site-wrapper">
+            <!-- ========================================
+             HEADER
+        ========================================= -->
+            <header class="header" id="header" data-header>
+                <a href="#home" class="logo" aria-label="NOIRÉ homepage">
+                    NOIR<span>É</span>
+                    <small>ATELIER</small>
+                </a>
+
+                <nav
+                    class="navigation"
+                    id="navigation"
+                    aria-label="Main navigation"
+                >
+                    <a href="#home" class="nav-link">Home</a>
+                    <a href="#story" class="nav-link">Our story</a>
+                    <a href="#collection" class="nav-link">Collection</a>
+                    <a href="#campaign" class="nav-link">Campaign</a>
+                    <a href="#craft" class="nav-link">Craftsmanship</a>
+                </nav>
+
+                <div class="header-actions">
+                    <a href="#contact" class="header-contact">
+                        Get in touch <span>↗</span>
+                    </a>
+
+                    <button
+                        class="menu-toggle"
+                        id="menu-toggle"
+                        aria-label="Open navigation"
+                        aria-expanded="false"
+                        aria-controls="navigation"
+                    >
+                        <span></span>
+                        <span></span>
+                    </button>
+                </div>
+            </header>
+
+            <main>
+                <!-- ========================================
+                 HERO
+            ========================================= -->
+                <section class="hero section" id="home">
+                    <div class="hero-background">
+                        <img
+                            src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=2400&q=90"
+                            alt="Luxury fashion editorial model in an elegant outfit"
+                            fetchpriority="high"
+                            loading="eager"
+                        />
+                    </div>
+
+                    <div class="hero-overlay"></div>
+
+                    <div class="hero-topline">
+                        <span>COLLECTION 2026 / 2027</span>
+                        <span>PARIS — MILAN — NEW YORK</span>
+                    </div>
+
+                    <div class="hero-content">
+                        <!-- Hero eyebrow -->
+                        <span class="eyebrow hero-eyebrow">
+                            THE ART OF TIMELESS LUXURY
+                        </span>
+
+                        <!-- Hero title -->
+                        <h1 class="hero-title">
+                            Beyond<br />
+                            <span>Elegance.</span>
+                        </h1>
+
+                        <!-- Hero description -->
+                        <p class="hero-description">
+                            A statement of individuality. A celebration of
+                            craftsmanship. An expression of timeless beauty.
+                        </p>
+
+                        <!-- Hero button -->
+                        <a href="#collection" class="gold-button hero-button">
+                            <span>Explore collection</span>
+                            <span class="button-arrow">↗</span>
+                        </a>
+                    </div>
+
+                    <div class="hero-bottom">
+                        <div class="hero-index">
+                            <span>01</span>
+                            <span class="index-line"></span>
+                            <span>04</span>
+                        </div>
+
+                        <span class="hero-caption">
+                            NOIRÉ — AUTUMN / WINTER
+                        </span>
+
+                        <a href="#story" class="scroll-indicator">
+                            SCROLL TO DISCOVER
+                            <span>↓</span>
+                        </a>
+                    </div>
+
+                    <div class="hero-watermark">N.</div>
+                </section>
+
+                <!-- ========================================
+                 BRAND STORY
+            ========================================= -->
+                <section class="story section" id="story">
+                    <div class="section-label">
+                        <span>01 / OUR PHILOSOPHY</span>
+                        <span>EST. 2026</span>
+                    </div>
+
+                    <div class="story-layout">
+                        <div class="story-heading">
+                            <span class="eyebrow">A DIFFERENT PERSPECTIVE</span>
+
+                            <h2 data-editorial-title>
+                                Luxury is<br />
+                                not about <em>more.</em>
+                            </h2>
+                        </div>
+
+                        <div class="story-content">
+                            <p class="story-lead">
+                                It is about meaning. About the details that
+                                remain unnoticed by many, yet define everything.
+                            </p>
+
+                            <p>
+                                NOIRÉ was born from a simple belief: true
+                                elegance never demands attention. It exists in
+                                the quality of a material, the precision of a
+                                silhouette, and the confidence of simplicity.
+                            </p>
+
+                            <a href="#craft" class="text-link">
+                                Discover our philosophy
+                                <span>↗</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="story-image image-reveal">
+                        <img
+                            src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=85"
+                            alt="Fashion editorial featuring elegant contemporary styling"
+                            loading="lazy"
+                        />
+
+                        <div class="image-caption">
+                            <span>FIG. 001</span>
+                            <span>THE BEAUTY OF SIMPLICITY</span>
+                        </div>
+
+                        <span class="story-image-mark">N.</span>
+                    </div>
+                </section>
+
+                <!-- ========================================
+                 COLLECTION
+            ========================================= -->
+                <section class="collection" id="collection">
+                    <div class="collection-intro">
+                        <span class="section-eyebrow">02 — THE COLLECTION</span>
+
+                        <h2 data-editorial-title>
+                            Objects of <em>desire.</em>
+                        </h2>
+
+                        <p>
+                            A considered selection of timeless silhouettes,
+                            crafted for those who appreciate the art of detail.
+                        </p>
+
+                        <span class="collection-intro-note">
+                            AUTUMN / WINTER — 2026
+                        </span>
+                    </div>
+
+                    <div class="collection-gallery">
+                        <div class="collection-track">
+                            <!-- PRODUCT 01 -->
+                            <article class="collection-item product-card">
+                                <div
+                                    class="collection-item-image product-image"
+                                >
+                                    <img
+                                        src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85"
+                                        alt="NOIRÉ signature silhouette"
+                                        loading="lazy"
+                                    />
+
+                                    <span class="collection-item-number"
+                                        >01 / 04</span
+                                    >
+
+                                    <span class="collection-item-category">
+                                        SIGNATURE
+                                    </span>
+                                </div>
+
+                                <div class="collection-item-info">
+                                    <div>
+                                        <span class="collection-item-label"
+                                            >THE ESSENTIAL</span
+                                        >
+                                        <h3>Le Signature</h3>
+                                    </div>
+
+                                    <span class="collection-item-index"
+                                        >01</span
+                                    >
+                                </div>
+                            </article>
+
+                            <!-- PRODUCT 02 -->
+                            <article class="collection-item product-card">
+                                <div
+                                    class="collection-item-image product-image"
+                                >
+                                    <img
+                                        src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85"
+                                        alt="NOIRÉ modern tailoring"
+                                        loading="lazy"
+                                    />
+
+                                    <span class="collection-item-number"
+                                        >02 / 04</span
+                                    >
+
+                                    <span class="collection-item-category">
+                                        TAILORING
+                                    </span>
+                                </div>
+
+                                <div class="collection-item-info">
+                                    <div>
+                                        <span class="collection-item-label"
+                                            >THE SILHOUETTE</span
+                                        >
+                                        <h3>Élégance Noire</h3>
+                                    </div>
+
+                                    <span class="collection-item-index"
+                                        >02</span
+                                    >
+                                </div>
+                            </article>
+
+                            <!-- PRODUCT 03 -->
+                            <article class="collection-item product-card">
+                                <div
+                                    class="collection-item-image product-image"
+                                >
+                                    <img
+                                        src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85"
+                                        alt="NOIRÉ evening collection"
+                                        loading="lazy"
+                                    />
+
+                                    <span class="collection-item-number"
+                                        >03 / 04</span
+                                    >
+
+                                    <span class="collection-item-category">
+                                        EVENING
+                                    </span>
+                                </div>
+
+                                <div class="collection-item-info">
+                                    <div>
+                                        <span class="collection-item-label"
+                                            >AFTER DARK</span
+                                        >
+                                        <h3>La Nuit</h3>
+                                    </div>
+
+                                    <span class="collection-item-index"
+                                        >03</span
+                                    >
+                                </div>
+                            </article>
+
+                            <!-- PRODUCT 04 -->
+                            <article class="collection-item product-card">
+                                <div
+                                    class="collection-item-image product-image"
+                                >
+                                    <img
+                                        src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85"
+                                        alt="NOIRÉ couture collection"
+                                        loading="lazy"
+                                    />
+
+                                    <span class="collection-item-number"
+                                        >04 / 04</span
+                                    >
+
+                                    <span class="collection-item-category">
+                                        COUTURE
+                                    </span>
+                                </div>
+
+                                <div class="collection-item-info">
+                                    <div>
+                                        <span class="collection-item-label"
+                                            >THE MASTERPIECE</span
+                                        >
+                                        <h3>Haute Forme</h3>
+                                    </div>
+
+                                    <span class="collection-item-index"
+                                        >04</span
+                                    >
+                                </div>
+                            </article>
+
+                            <!-- FINAL COLLECTION CARD -->
+                            <div class="collection-end">
+                                <span class="collection-end-symbol">N.</span>
+
+                                <span class="section-eyebrow">
+                                    NOIRÉ — ATELIER
+                                </span>
+
+                                <h3>
+                                    Beyond<br />
+                                    the ordinary.
+                                </h3>
+
+                                <a href="#contact" class="collection-end-link">
+                                    DISCOVER THE ATELIER
+                                    <span>↗</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="collection-progress">
+                        <span class="collection-progress-label"
+                            >SCROLL TO EXPLORE</span
+                        >
+
+                        <div class="collection-progress-track">
+                            <div class="collection-progress-fill"></div>
+                        </div>
+
+                        <span class="collection-progress-count">01 — 04</span>
+                    </div>
+                </section>
+
+                <!-- ========================================
+                 CAMPAIGN
+            ========================================= -->
+                <section class="campaign section" id="campaign">
+                    <div class="campaign-image image-reveal">
+                        <img
+                            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=2400&q=90"
+                            alt="Editorial portrait for the NOIRÉ fashion campaign"
+                            loading="lazy"
+                        />
+                    </div>
+
+                    <div class="campaign-overlay"></div>
+
+                    <div class="campaign-content">
+                        <span class="eyebrow">THE NEW CAMPAIGN</span>
+
+                        <h2 data-editorial-title>
+                            A world<br />
+                            of <em>its own.</em>
+                        </h2>
+
+                        <p>
+                            Beauty exists beyond trends. Discover a visual story
+                            of form, emotion and timeless expression.
+                        </p>
+
+                        <a href="#craft" class="gold-button">
+                            <span>Discover the story</span>
+                            <span class="button-arrow">↗</span>
+                        </a>
+                    </div>
+
+                    <div class="campaign-number">N° 026</div>
+                </section>
+
+                <!-- ========================================
+                 CRAFTSMANSHIP
+            ========================================= -->
+                <section class="craft section" id="craft">
+                    <div class="section-label">
+                        <span>03 / CRAFTSMANSHIP</span>
+                        <span>MADE WITH PURPOSE</span>
+                    </div>
+
+                    <div class="craft-layout">
+                        <div class="craft-image image-reveal">
+                            <img
+                                src="https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?auto=format&fit=crop&w=1200&q=85"
+                                alt="Carefully composed luxury fashion styling"
+                                loading="lazy"
+                            />
+
+                            <span class="craft-image-number"
+                                >NOIRÉ / ATELIER</span
+                            >
+                        </div>
+
+                        <div class="craft-content">
+                            <span class="eyebrow">THE DETAILS MATTER</span>
+
+                            <h2 data-editorial-title>
+                                Made to<br />
+                                <em>last.</em>
+                            </h2>
+
+                            <p>
+                                We believe in creating pieces that transcend
+                                seasons. Every texture, every line, every detail
+                                has a purpose.
+                            </p>
+
+                            <div class="craft-features">
+                                <div class="craft-feature">
+                                    <span>01</span>
+                                    <div>
+                                        <h3>Exceptional Materials</h3>
+                                        <p>
+                                            Carefully selected fabrics and
+                                            textures.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="craft-feature">
+                                    <span>02</span>
+                                    <div>
+                                        <h3>Precision in Form</h3>
+                                        <p>
+                                            Thoughtful silhouettes and refined
+                                            construction.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="craft-feature">
+                                    <span>03</span>
+                                    <div>
+                                        <h3>Timeless Design</h3>
+                                        <p>
+                                            Created beyond the boundaries of
+                                            trends.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================
+                 CONTACT / FINAL CTA
+            ========================================= -->
+                <section class="contact section" id="contact">
+                    <div class="contact-inner">
+                        <span class="eyebrow">THE NOIRÉ EXPERIENCE</span>
+
+                        <h2 data-editorial-title>
+                            Elegance<br />
+                            is a <em>choice.</em>
+                        </h2>
+
+                        <p>
+                            Discover the world of NOIRÉ. A timeless expression
+                            of modern individuality.
+                        </p>
+
+                        <a
+                            href="mailto:atelier@noire.example"
+                            class="gold-button"
+                        >
+                            <span>Contact the atelier</span>
+                            <span class="button-arrow">↗</span>
+                        </a>
+                    </div>
+
+                    <div class="contact-decoration">N.</div>
+                </section>
+            </main>
+
+            <!-- ========================================
+             FOOTER
+        ========================================= -->
+            <footer class="footer">
+                <div class="footer-top">
+                    <a href="#home" class="logo footer-logo">
+                        NOIR<span>É</span>
+                        <small>ATELIER</small>
+                    </a>
+
+                    <p>
+                        The art of timeless luxury.<br />
+                        Created with intention.
+                    </p>
+
+                    <a href="#home" class="back-top"> BACK TO TOP ↑ </a>
+                </div>
+
+                <div class="footer-bottom">
+                    <span>© <span id="year">2026</span> NOIRÉ ATELIER</span>
+
+                    <span>PARIS · FRANCE</span>
+
+                    <div class="footer-socials">
+                        <a href="#contact">INSTAGRAM ↗</a>
+                        <a href="#contact">PINTEREST ↗</a>
+                    </div>
+                </div>
+            </footer>
+
+            <div class="floating-footer" id="floating-footer">
+                <div class="floating-footer-brand">
+                    <span>NOIRÉ</span>
+                    <span>ATELIER</span>
+                </div>
+
+                <div class="floating-footer-center">
+                    <span class="footer-status-dot"></span>
+                    <span>THE ART OF TIMELESS LUXURY</span>
+                </div>
+
+                <div class="floating-footer-right">
+                    <span
+                        class="scroll-progress-value"
+                        id="scroll-progress-value"
+                        >00%</span
+                    >
+
+                    <div class="scroll-progress-track">
+                        <div
+                            class="scroll-progress-fill"
+                            id="scroll-progress-fill"
+                        ></div>
+                    </div>
+
+                    <button
+                        class="footer-back-top"
+                        id="footer-back-top"
+                        aria-label="Back to top"
+                    >
+                        ↑
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- GSAP -->
+        <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+
+        <!-- GSAP Plugins -->
+        <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+
+        <!-- lenis -->
+        <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js"></script>
+
+        <!-- JavaScript -->
+        <script src="./assets/js/main.js"></script>
     </body>
 </html>
