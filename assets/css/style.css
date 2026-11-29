@@ -1,5 +1,5 @@
 /* =========================================
-   01. RESET & VARIABLES
+    RESET & VARIABLES
 ========================================= */
 
 :root {
@@ -134,8 +134,22 @@ html {
     border-radius: 20px;
 }
 
+.bg {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    opacity: 0.075;
+
+    pointer-events: none;
+}
+
 /* =========================================
-   02. BASE & TYPOGRAPHY
+   BASE & TYPOGRAPHY
 ========================================= */
 
 .site-wrapper {
@@ -197,7 +211,7 @@ h1 span {
 }
 
 /* =========================================
-   03. SHARED COMPONENTS
+   SHARED COMPONENTS
 ========================================= */
 
 /* Gold button */
@@ -298,7 +312,7 @@ h1 span {
 }
 
 /* =========================================
-   04. HEADER & NAVIGATION
+   HEADER & NAVIGATION
 ========================================= */
 
 .header {
@@ -503,7 +517,7 @@ h1 span {
 }
 
 /* =========================================
-   05. HERO
+   HERO
 ========================================= */
 
 .hero {
@@ -534,7 +548,7 @@ h1 span {
 }
 
 .hero-background img {
-    object-position: center 35%;
+    object-position: center 0%;
     transform-origin: center center;
     will-change: transform;
 }
@@ -547,7 +561,7 @@ h1 span {
             90deg,
             rgba(5, 5, 5, 0.92) 0%,
             rgba(5, 5, 5, 0.75) 35%,
-            rgba(5, 5, 5, 0.12) 100%
+            rgba(5, 5, 5, 0.5) 100%
         ),
         linear-gradient(0deg, rgba(5, 5, 5, 0.65), transparent 35%);
 }
@@ -688,7 +702,7 @@ h1 span {
 }
 
 /* =========================================
-   06. BRAND STORY
+   BRAND STORY
 ========================================= */
 
 .story {
@@ -772,7 +786,25 @@ h1 span {
 }
 
 .story-image img {
+    object-fit: cover;
     object-position: center 40%;
+}
+
+.story-image-overlay {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.95) 0%,
+        rgba(0, 0, 0, 0.85) 25%,
+        transparent 50%,
+        rgba(0, 0, 0, 0.85) 75%,
+        rgba(0, 0, 0, 0.95) 100%
+    );
 }
 
 .image-caption {
@@ -802,7 +834,7 @@ h1 span {
 }
 
 /* =========================================
-   07. HORIZONTAL COLLECTION
+   HORIZONTAL COLLECTION
 ========================================= */
 
 .collection {
@@ -824,6 +856,18 @@ h1 span {
             transparent 55%
         ),
         var(--bg);
+}
+
+.collection::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+
+    background: url(../images/col-overlay.jpg) center center / cover no-repeat;
+    background-position: center 10%;
+    opacity: 0.15;
 }
 
 /* Intro */
@@ -956,7 +1000,6 @@ h1 span {
     min-height: 0;
 
     overflow: hidden;
-    background: #171511;
 }
 
 .collection-item-image img {
@@ -965,6 +1008,7 @@ h1 span {
     height: 100%;
 
     object-fit: cover;
+    object-position: center top;
 
     transition:
         transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1),
@@ -1100,7 +1144,7 @@ h1 span {
 }
 
 /* =========================================
-   08. CAMPAIGN
+   CAMPAIGN
 ========================================= */
 
 .campaign {
@@ -1173,7 +1217,7 @@ h1 span {
 }
 
 /* =========================================
-   09. CRAFTSMANSHIP
+   CRAFT
 ========================================= */
 
 .craft {
@@ -1222,7 +1266,7 @@ h1 span {
 }
 
 .craft-image img {
-    object-position: center 35%;
+    object-position: center 5%;
 }
 
 .craft-image-number {
@@ -1293,10 +1337,11 @@ h1 span {
 }
 
 /* =========================================
-   10. CONTACT
+   CONTACT
 ========================================= */
 
 .contact {
+    position: relative;
     display: grid;
     place-items: center;
 
@@ -1353,7 +1398,7 @@ h1 span {
 }
 
 /* =========================================
-   11. FOOTER
+   FOOTER
 ========================================= */
 
 .footer {
@@ -1574,7 +1619,7 @@ h1 span {
 }
 
 /* =========================================
-   12. PRELOADER
+   PRELOADER
 ========================================= */
 
 .preloader {
@@ -1671,7 +1716,7 @@ h1 span {
 }
 
 /* =========================================
-   13. SCROLL & ANIMATION SUPPORT
+   SCROLL & ANIMATION SUPPORT
 ========================================= */
 
 /* Lenis */
@@ -1722,8 +1767,7 @@ html.lenis.lenis-smooth [data-lenis-prevent] {
 }
 
 /* =========================================
-   15. RESPONSIVE STYLES
-   All responsive rules stay at the bottom.
+   RESPONSIVE 
 ========================================= */
 
 /* -----------------------------------------
@@ -1788,6 +1832,10 @@ html.lenis.lenis-smooth [data-lenis-prevent] {
         padding-inline: 6vw;
     }
 
+    .header.is-open {
+        background: rgba(9, 9, 9, 0.97);
+    }
+
     .menu-toggle {
         display: flex;
         position: relative;
@@ -1809,7 +1857,7 @@ html.lenis.lenis-smooth [data-lenis-prevent] {
         height: 100svh;
         padding: 100px 24px;
 
-        background: rgba(9, 9, 9, 0.97);
+        background: rgba(9, 9, 9, 0.98);
         backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
 
@@ -1884,12 +1932,7 @@ html.lenis.lenis-smooth [data-lenis-prevent] {
     }
 
     .collection-progress {
-        position: relative;
-        top: auto;
-        right: auto;
-
-        width: min(100%, 420px);
-        margin-top: 30px;
+        display: none;
     }
 
     .collection-item,
@@ -1932,9 +1975,9 @@ html.lenis.lenis-smooth [data-lenis-prevent] {
     .nav-link {
         padding: 17px 0;
 
-        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
 
-        font-size: 10px;
+        font-size: 18px;
     }
 
     .nav-link::after {
@@ -1954,7 +1997,7 @@ html.lenis.lenis-smooth [data-lenis-prevent] {
     }
 
     .hero-background img {
-        object-position: 60% center;
+        object-position: 60% 0%;
     }
 
     .hero-overlay {
@@ -2161,6 +2204,7 @@ html.lenis.lenis-smooth [data-lenis-prevent] {
 
     .hero-content {
         padding-inline: 6vw;
+        margin-bottom: 0rem;
     }
 
     .hero-content h1 {
@@ -2171,6 +2215,8 @@ html.lenis.lenis-smooth [data-lenis-prevent] {
     .hero-description {
         font-size: 13px;
         line-height: 1.8;
+
+        margin-bottom: 10rem;
     }
 
     .hero-topline {
@@ -2201,15 +2247,6 @@ html.lenis.lenis-smooth [data-lenis-prevent] {
 
     .collection-item-image {
         min-height: 350px;
-    }
-
-    .collection-progress {
-        gap: 12px;
-    }
-
-    .collection-progress-label,
-    .collection-progress-count {
-        font-size: 0.5rem;
     }
 
     .campaign-content {
@@ -2312,7 +2349,7 @@ html.lenis.lenis-smooth [data-lenis-prevent] {
 }
 
 /* =========================================
-   14. ACCESSIBILITY
+   ACCESSIBILITY
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {

@@ -133,6 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const closeMenu = () => {
             menuToggle.classList.remove("is-open");
             navigation.classList.remove("is-open");
+            header.classList.remove("is-open");
 
             menuToggle.setAttribute("aria-expanded", "false");
             menuToggle.setAttribute("aria-label", "Open navigation");
@@ -141,6 +142,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const openMenu = () => {
             menuToggle.classList.add("is-open");
             navigation.classList.add("is-open");
+            header.classList.add("is-open");
 
             menuToggle.setAttribute("aria-expanded", "true");
             menuToggle.setAttribute("aria-label", "Close navigation");
